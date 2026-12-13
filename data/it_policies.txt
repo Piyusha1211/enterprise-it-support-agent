@@ -1,0 +1,29 @@
+COMPANY IT SUPPORT POLICIES
+
+1. PASSWORD RESET POLICY
+
+Employees who forget their passwords should contact the IT
+support team. Password resets require identity verification.
+Employees should never share passwords with colleagues.
+
+2. LAPTOP SECURITY POLICY
+
+All company laptops must have endpoint security software
+installed. Employees must lock their laptops when leaving
+their desks.
+
+3. LOST DEVICE POLICY
+
+Employees who lose company laptops must immediately report
+the incident to the IT security team. The IT team should
+disable access and investigate the incident.
+
+4. SOFTWARE INSTALLATION POLICY
+
+Employees must obtain IT department approval before installing
+unauthorised software on company devices.
+
+5. MULTI FACTOR AUTHENTICATION
+
+Employees must enable multi-factor authentication on company
+accounts. Authentication codes must never be shared.

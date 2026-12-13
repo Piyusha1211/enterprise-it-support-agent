@@ -1,0 +1,21 @@
+@prefix it: <http://example.org/enterprise-it/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+it:Employee a it:Person ;
+    rdfs:label "Employee" ;
+    it:uses it:Laptop .
+
+it:SupportTeam a it:Team ;
+    rdfs:label "IT Support Team" ;
+    it:manages it:SupportTickets .
+
+it:EndpointSecurity a it:SecuritySoftware ;
+    rdfs:label "Endpoint Security" .
+
+it:Laptop a it:Device ;
+    rdfs:label "Company Laptop" ;
+    it:protected_by it:EndpointSecurity .
+
+it:SupportTickets a it:SupportResource ;
+    rdfs:label "IT Support Tickets" .
+
