@@ -34,3 +34,9 @@ desktop.ini
 
 # Logs
 *.log
+
+# SQLite runtime database files
+database/*.db
+database/*.db-wal
+database/*.db-shm
+database/*.db-journal
