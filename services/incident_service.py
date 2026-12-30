@@ -598,3 +598,72 @@ def get_incident_form_options() -> dict[str, list[dict[str, Any]]]:
             "categories": [dict(row) for row in categories],
             "assets": [dict(row) for row in assets],
         }
+def get_analytics_data() -> dict[str, Any]:
+    """Return database-backed incident distribution, trends and SLA analytics."""
+    with transaction(immediate=False) as connection:
+        status_rows = connection.execute("""
+            SELECT status AS label, COUNT(*) AS count
+            FROM incidents
+            GROUP BY status
+            ORDER BY count DESC, label
+        """).fetchall()
+
+        priority_rows = connection.execute("""
+            SELECT priority AS label, COUNT(*) AS count
+            FROM incidents
+            GROUP BY priority
+            ORDER BY CASE priority
+                WHEN 'Critical' THEN 1
+                WHEN 'High' THEN 2
+                WHEN 'Medium' THEN 3
+                WHEN 'Low' THEN 4
+            END
+        """).fetchall()
+
+        category_rows = connection.execute("""
+            SELECT c.name AS label, COUNT(i.incident_id) AS count
+            FROM categories c
+            LEFT JOIN incidents i ON i.category_id = c.category_id
+            GROUP BY c.category_id, c.name
+            ORDER BY count DESC, c.name
+        """).fetchall()
+
+        sla_rows = connection.execute("""
+            SELECT overall_status AS label, COUNT(*) AS count
+            FROM incident_sla_status
+            GROUP BY overall_status
+            ORDER BY CASE overall_status
+                WHEN 'Breached' THEN 1
+                WHEN 'At Risk' THEN 2
+                WHEN 'On Track' THEN 3
+                WHEN 'Met' THEN 4
+            END
+        """).fetchall()
+
+        monthly_rows = connection.execute("""
+            SELECT substr(created_at, 1, 7) AS month,
+                   COUNT(*) AS incidents
+            FROM incidents
+            GROUP BY substr(created_at, 1, 7)
+            ORDER BY month
+        """).fetchall()
+
+        summary = connection.execute("""
+            SELECT
+                COUNT(*) AS total,
+                COALESCE(SUM(status IN (
+                    'New', 'Assigned', 'In Progress', 'Pending'
+                )), 0) AS open,
+                COALESCE(SUM(status = 'Resolved'), 0) AS resolved,
+                COALESCE(SUM(status = 'Closed'), 0) AS closed
+            FROM incidents
+        """).fetchone()
+
+        return {
+            "summary": dict(summary),
+            "by_status": [dict(row) for row in status_rows],
+            "by_priority": [dict(row) for row in priority_rows],
+            "by_category": [dict(row) for row in category_rows],
+            "by_sla": [dict(row) for row in sla_rows],
+            "monthly_trend": [dict(row) for row in monthly_rows],
+        }
